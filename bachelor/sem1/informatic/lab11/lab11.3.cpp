@@ -38,6 +38,16 @@ void printQueue(const Queue& q) {
     cout << "[Хвост]" << endl;
 }
 
+// Вспомогательная печать элементов очереди в строку (для шагов сортировки)
+void printQueueInline(const Queue& q) {
+    QueueNode* curr = q.head;
+    while (curr != nullptr) {
+        cout << curr->data << " ";
+        curr = curr->next;
+    }
+    cout << endl;
+}
+
 // Добавление элемента в хвост очереди
 void enqueue(Queue& q, int val) {
     QueueNode* newNode = new QueueNode{ val, nullptr };
@@ -77,20 +87,21 @@ void insertAtQueue(Queue& q, int index, int val) {
     Queue tempQ;
     initQueue(tempQ);
 
-    // Перекладываем первые index элементов во временную очередь
     for (int i = 0; i < index && q.head != nullptr; i++) {
         enqueue(tempQ, dequeue(q));
     }
-    // Добавляем новый элемент
     enqueue(tempQ, val);
-    // Перекладываем оставшийся хвост исходной очереди
     while (q.head != nullptr) {
         enqueue(tempQ, dequeue(q));
     }
-    // Возвращаем все элементы обратно в исходную очередь
     while (tempQ.head != nullptr) {
         enqueue(q, dequeue(tempQ));
     }
+}
+
+// Добавление элемента в голову (начало) очереди
+void pushFrontQueue(Queue& q, int val) {
+    insertAtQueue(q, 0, val);
 }
 
 // Добавление перед элементом с заданным индексом
@@ -112,19 +123,15 @@ void deleteKQueue(Queue& q, int index, int k) {
     Queue tempQ;
     initQueue(tempQ);
 
-    // Сохраняем элементы до индекса index
     for (int i = 0; i < index && q.head != nullptr; i++) {
         enqueue(tempQ, dequeue(q));
     }
-    // Пропускаем/удаляем k элементов
     for (int count = 0; count < k && q.head != nullptr; count++) {
         dequeue(q);
     }
-    // Перекладываем оставшиеся элементы
     while (q.head != nullptr) {
         enqueue(tempQ, dequeue(q));
     }
-    // Возвращаем всё обратно в исходную очередь
     while (tempQ.head != nullptr) {
         enqueue(q, dequeue(tempQ));
     }
@@ -137,33 +144,33 @@ void insertKQueue(Queue& q, int index, const int arr[], int k) {
     }
 }
 
-// Сортировка очереди методом вставки по возрастанию от головы к хвосту
+// Пошаговая сортировка очереди методом вставки по возрастанию от головы к хвосту
 void insertionSortQueue(Queue& q) {
     Queue sortedQ;
     initQueue(sortedQ);
+    int step = 1;
 
+    cout << "\nПошаговая сортировка очереди (FIFO):" << endl;
     while (q.head != nullptr) {
         int curr = dequeue(q);
         Queue tempQ;
         initQueue(tempQ);
 
-        // Перекладываем элементы из sortedQ, которые меньше текущего
         while (sortedQ.head != nullptr && sortedQ.head->data < curr) {
             enqueue(tempQ, dequeue(sortedQ));
         }
-        // Вставляем текущий элемент на его место
         enqueue(tempQ, curr);
-        // Перекладываем оставшиеся (большие или равные) элементы из sortedQ
         while (sortedQ.head != nullptr) {
             enqueue(tempQ, dequeue(sortedQ));
         }
-        // Возвращаем обновлённую отсортированную последовательность в sortedQ
         while (tempQ.head != nullptr) {
             enqueue(sortedQ, dequeue(tempQ));
         }
+
+        cout << "  Шаг " << step++ << ": отсортированная часть -> ";
+        printQueueInline(sortedQ);
     }
 
-    // Переносим отсортированные элементы обратно в исходную очередь
     while (sortedQ.head != nullptr) {
         enqueue(q, dequeue(sortedQ));
     }
@@ -188,12 +195,16 @@ int main() {
     cout << "Исходная очередь:                       ";
     printQueue(q);
 
+    pushFrontQueue(q, 5);
+    cout << "После добавления 5 в голову:            ";
+    printQueue(q);
+
     enqueue(q, 60);
     cout << "После добавления 60 в хвост (enqueue):  ";
     printQueue(q);
 
     int removed = dequeue(q);
-    cout << "После извлечения из головы (dequeue=" << removed << "):";
+    cout << "После извлечения из головы (dequeue=" << removed << "): ";
     printQueue(q);
 
     insertAtQueue(q, 2, 99);
@@ -217,11 +228,11 @@ int main() {
     printQueue(q);
 
     insertionSortQueue(q);
-    cout << "После сортировки вставками:             ";
+    cout << "Отсортированная очередь:                ";
     printQueue(q);
 
     clearQueue(q);
-    cout << "После очистки очереди:                  ";
+    cout << "\nПосле очистки очереди:                  ";
     printQueue(q);
 
     return 0;
