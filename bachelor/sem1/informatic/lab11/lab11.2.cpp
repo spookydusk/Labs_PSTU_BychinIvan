@@ -4,39 +4,58 @@
 using namespace std;
 
 // Структура узла стека
-struct StackNode {
+struct StackNode
+{
     int data;
     StackNode* next;
 };
 
 // Проверка стека на пустоту
-bool isEmpty(StackNode* top) {
+bool isEmpty(StackNode* top)
+{
     return top == nullptr;
 }
 
 // Печать стека (от вершины к дну)
-void printStack(StackNode* top) {
-    if (isEmpty(top)) {
+void printStack(StackNode* top)
+{
+    if (isEmpty(top))
+    {
         cout << "Стек пустой" << endl;
         return;
     }
     cout << "[Вершина] ";
     StackNode* curr = top;
-    while (curr != nullptr) {
+    while (curr != nullptr)
+    {
         cout << curr->data << " -> ";
         curr = curr->next;
     }
     cout << "NULL" << endl;
 }
 
+// Вспомогательная печать элементов стека в строку (для шагов сортировки)
+void printStackInline(StackNode* top)
+{
+    StackNode* curr = top;
+    while (curr != nullptr)
+    {
+        cout << curr->data << " ";
+        curr = curr->next;
+    }
+    cout << endl;
+}
+
 // Добавление элемента на вершину стека (Push)
-void push(StackNode*& top, int val) {
+void push(StackNode*& top, int val)
+{
     StackNode* newNode = new StackNode{ val, top };
     top = newNode;
 }
 
 // Извлечение элемента с вершины стека (Pop)
-int pop(StackNode*& top) {
+int pop(StackNode*& top)
+{
     if (isEmpty(top)) return -1;
     StackNode* temp = top;
     int val = temp->data;
@@ -45,38 +64,58 @@ int pop(StackNode*& top) {
     return val;
 }
 
+// Добавление элемента в конец (на дно) стека
+void pushBackStack(StackNode*& top, int val)
+{
+    StackNode* tempStack = nullptr;
+    while (!isEmpty(top))
+    {
+        push(tempStack, pop(top));
+    }
+    push(top, val);
+    while (!isEmpty(tempStack))
+    {
+        push(top, pop(tempStack));
+    }
+}
+
 // Создание стека из массива (первый элемент массива окажется на дне, последний — на вершине)
-StackNode* createStack(const int arr[], int n) {
+StackNode* createStack(const int arr[], int n)
+{
     StackNode* top = nullptr;
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i < n; i++)
+    {
         push(top, arr[i]);
     }
     return top;
 }
 
 // Добавление элемента по заданному индексу от вершины (0 — на вершину)
-void insertAtStack(StackNode*& top, int index, int val) {
+void insertAtStack(StackNode*& top, int index, int val)
+{
     StackNode* tempStack = nullptr;
-    // Перекладываем верхние элементы во временный стек до нужной позиции
-    for (int i = 0; i < index && !isEmpty(top); i++) {
+    for (int i = 0; i < index && !isEmpty(top); i++)
+    {
         push(tempStack, pop(top));
     }
-    // Помещаем новый элемент
     push(top, val);
-    // Возвращаем снятые элементы обратно
-    while (!isEmpty(tempStack)) {
+    while (!isEmpty(tempStack))
+    {
         push(top, pop(tempStack));
     }
 }
 
 // Добавление ПЕРЕД элементом с заданным индексом
-void insertBeforeStack(StackNode*& top, int index, int val) {
+void insertBeforeStack(StackNode*& top, int index, int val)
+{
     insertAtStack(top, index, val);
 }
 
 // Добавление ПОСЛЕ элемента с заданным индексом
-void insertAfterStack(StackNode*& top, int index, int val) {
-    if (isEmpty(top) || index < 0) {
+void insertAfterStack(StackNode*& top, int index, int val)
+{
+    if (isEmpty(top) || index < 0)
+    {
         push(top, val);
         return;
     }
@@ -84,54 +123,71 @@ void insertAfterStack(StackNode*& top, int index, int val) {
 }
 
 // Удаление k элементов, начиная с заданного индекса от вершины
-void deleteKStack(StackNode*& top, int index, int k) {
+void deleteKStack(StackNode*& top, int index, int k)
+{
     StackNode* tempStack = nullptr;
-    // Снимаем элементы до индекса index во временный стек
-    for (int i = 0; i < index && !isEmpty(top); i++) {
+    for (int i = 0; i < index && !isEmpty(top); i++)
+    {
         push(tempStack, pop(top));
     }
-    // Удаляем k элементов с вершины
-    for (int count = 0; count < k && !isEmpty(top); count++) {
+    for (int count = 0; count < k && !isEmpty(top); count++)
+    {
         pop(top);
     }
-    // Возвращаем верхние элементы обратно
-    while (!isEmpty(tempStack)) {
+    while (!isEmpty(tempStack))
+    {
         push(top, pop(tempStack));
     }
 }
 
 // Добавление k элементов, начиная с заданного индекса от вершины
-void insertKStack(StackNode*& top, int index, const int arr[], int k) {
-    for (int i = 0; i < k; i++) {
+void insertKStack(StackNode*& top, int index, const int arr[], int k)
+{
+    for (int i = 0; i < k; i++)
+    {
         insertAtStack(top, index + i, arr[i]);
     }
 }
 
-// Сортировка стека методом вставки (по возрастанию от вершины к дну)
-void insertionSortStack(StackNode*& top) {
+// Пошаговая сортировка стека методом вставки
+void insertionSortStack(StackNode*& top)
+{
     StackNode* sortedStack = nullptr;
-    while (!isEmpty(top)) {
+    int step = 1;
+
+    cout << "\nПошаговая сортировка стека (LIFO):" << endl;
+    while (!isEmpty(top))
+    {
         int curr = pop(top);
         // Перекладываем из отсортированного стека элементы, которые меньше текущего
-        while (sortedStack != nullptr && sortedStack->data < curr) {
+        while (sortedStack != nullptr && sortedStack->data < curr)
+        {
             push(top, pop(sortedStack));
         }
         push(sortedStack, curr);
+
+        cout << "  Шаг " << step++ << ": отсортированная часть -> ";
+        printStackInline(sortedStack);
     }
+
     // Переворачиваем, чтобы наименьший элемент оказался на вершине
-    while (!isEmpty(sortedStack)) {
+    while (!isEmpty(sortedStack))
+    {
         push(top, pop(sortedStack));
     }
 }
 
 // Полная очистка стека
-void clearStack(StackNode*& top) {
-    while (!isEmpty(top)) {
+void clearStack(StackNode*& top)
+{
+    while (!isEmpty(top))
+    {
         pop(top);
     }
 }
 
-int main() {
+int main()
+{
     setlocale(LC_ALL, "Russian");
 
     int initArr[] = { 30, 20, 50, 10, 40 }; // На вершине окажется 40
@@ -144,6 +200,10 @@ int main() {
 
     push(top, 5);
     cout << "После добавления 5 на вершину (push):   ";
+    printStack(top);
+
+    pushBackStack(top, 60);
+    cout << "После добавления 60 в конец (на дно):     ";
     printStack(top);
 
     int popped = pop(top);
@@ -171,11 +231,11 @@ int main() {
     printStack(top);
 
     insertionSortStack(top);
-    cout << "После сортировки вставками:             ";
+    cout << "Отсортированный стек:                   ";
     printStack(top);
 
     clearStack(top);
-    cout << "После очистки стека:                    ";
+    cout << "\nПосле очистки стека:                    ";
     printStack(top);
 
     return 0;
