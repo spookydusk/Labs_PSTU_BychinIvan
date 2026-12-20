@@ -26,6 +26,18 @@ void printSList(SNode* head)
     cout << "NULL" << endl;
 }
 
+// Вспомогательная печать элементов однонаправленного списка в строку (для шагов сортировки)
+void printSListInline(SNode* head)
+{
+    SNode* curr = head;
+    while (curr != nullptr)
+    {
+        cout << curr->data << " ";
+        curr = curr->next;
+    }
+    cout << endl;
+}
+
 // Добавление в начало
 void pushFrontS(SNode*& head, int val)
 {
@@ -138,11 +150,14 @@ void insertKS(SNode*& head, int index, const int arr[], int k)
     }
 }
 
-// Сортировка вставкой
+// Пошаговая сортировка вставкой (однонаправленный список)
 void insertionSortS(SNode*& head)
 {
     SNode* sorted = nullptr;
     SNode* curr = head;
+    int step = 1;
+
+    cout << "\nПошаговая сортировка однонаправленного списка:" << endl;
     while (curr != nullptr)
     {
         SNode* next = curr->next;
@@ -161,6 +176,10 @@ void insertionSortS(SNode*& head)
             curr->next = s->next;
             s->next = curr;
         }
+
+        cout << "  Шаг " << step++ << ": отсортированная часть -> ";
+        printSListInline(sorted);
+
         curr = next;
     }
     head = sorted;
@@ -176,6 +195,7 @@ void clearSList(SNode*& head)
         delete temp;
     }
 }
+
 // 2. ДВУНАПРАВЛЕННЫЙ СПИСОК
 struct DNode
 {
@@ -200,6 +220,18 @@ void printDList(DNode* head)
         curr = curr->next;
     }
     cout << "NULL" << endl;
+}
+
+// Вспомогательная печать элементов двунаправленного списка в строку (для шагов сортировки)
+void printDListInline(DNode* head)
+{
+    DNode* curr = head;
+    while (curr != nullptr)
+    {
+        cout << curr->data << " ";
+        curr = curr->next;
+    }
+    cout << endl;
 }
 
 // Добавление в начало
@@ -336,11 +368,14 @@ void insertKD(DNode*& head, DNode*& tail, int index, const int arr[], int k)
     }
 }
 
-// Сортировка вставкой
+// Пошаговая сортировка вставкой (двунаправленный список)
 void insertionSortD(DNode*& head, DNode*& tail)
 {
     DNode* sorted = nullptr;
     DNode* curr = head;
+    int step = 1;
+
+    cout << "\nПошаговая сортировка двунаправленного списка:" << endl;
     while (curr != nullptr)
     {
         DNode* next = curr->next;
@@ -364,6 +399,10 @@ void insertionSortD(DNode*& head, DNode*& tail)
             s->next = curr;
             curr->prev = s;
         }
+
+        cout << "  Шаг " << step++ << ": отсортированная часть -> ";
+        printDListInline(sorted);
+
         curr = next;
     }
     head = sorted;
@@ -427,11 +466,11 @@ int main() {
     printSList(sHead);
 
     insertionSortS(sHead);
-    cout << "После сортировки вставками:             ";
+    cout << "Отсортированный список:                 ";
     printSList(sHead);
 
     clearSList(sHead);
-    cout << "После удаления списка:                  ";
+    cout << "\nПосле удаления списка:                  ";
     printSList(sHead);
 
     // Двунаправленный список
@@ -441,32 +480,42 @@ int main() {
     createDList(dHead, dTail, initArr, 5);
     cout << "Исходный список:                        ";
     printDList(dHead);
+
     pushFrontD(dHead, dTail, 5);
     cout << "После добавления 5 в начало:            ";
     printDList(dHead);
+
     pushBackD(dHead, dTail, 60);
     cout << "После добавления 60 в конец:            ";
     printDList(dHead);
+
     insertAtD(dHead, dTail, 3, 99);
     cout << "После вставки 99 по индексу 3:          ";
     printDList(dHead);
+
     insertBeforeD(dHead, dTail, 2, 11);
     cout << "После вставки 11 ПЕРЕД индексом 2:      ";
     printDList(dHead);
+
     insertAfterD(dHead, dTail, 2, 22);
     cout << "После вставки 22 ПОСЛЕ индексом 2:      ";
     printDList(dHead);
+
     deleteKD(dHead, dTail, 2, 3);
     cout << "После удаления k=3 эл. с индекса 2:     ";
     printDList(dHead);
+
     insertKD(dHead, dTail, 2, addBatch, 2);
     cout << "После вставки k=2 эл. (77, 88) с инд. 2:";
     printDList(dHead);
+
     insertionSortD(dHead, dTail);
-    cout << "После сортировки вставками:             ";
+    cout << "Отсортированный список:                 ";
     printDList(dHead);
+
     clearDList(dHead, dTail);
-    cout << "После удаления списка:                  ";
+    cout << "\nПосле удаления списка:                  ";
     printDList(dHead);
+
     return 0;
 }
