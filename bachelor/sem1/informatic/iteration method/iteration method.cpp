@@ -13,6 +13,7 @@ double fi(double x)
 {
 	return (3.8 - 3 * sin(sqrt(x))) / 0.35;
 }
+
 double dfi(double x)
 {
 	return -(3 * cos(sqrt(x))) / (0.7 * sqrt(x));
@@ -29,14 +30,17 @@ int main()
 		return 1;
 	}
 	double x1 = fi(x0);
+	int iter = 1;
 	while (fabs(x1 - x0) > eps)
 	{
 		x0 = x1;
 		x1 = fi(x0);
+		iter++;
 	}
 	cout << fixed << setprecision(4);
 	cout << "Найденный корень: " << x1 << endl;
 	cout << "Точное значение:  2.2985" << endl;
+	cout << "Количество итераций: " << iter << endl;
 
 	return 0;
 }
